@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Bildekryssord</title>
+<title>Bildekryssord og arbeidsark</title>
 <style id="print-page">@page { size:A4 portrait; margin:12mm; }</style>
 <style>
 :root { --primary:#4f46e5; --primary-hover:#4338ca; --border:#cbd5e1; --cell:64px; --bw:2px; }
@@ -35,6 +35,7 @@ button.on { background:#059669; }
 .toolbar button { margin:0; }
 #title { font-size:1.5rem; font-weight:700; text-align:center; border:none; border-bottom:2px dashed var(--border); max-width:600px; margin-bottom:12px; background:transparent; }
 #grid { display:grid; gap:0; padding:0 var(--bw) var(--bw) 0; }
+#grid[hidden] { display:none; }
 .cell.letter, .cell.clue { border:var(--bw) solid #334155; }
 .cell.blank { width:calc(var(--cell) - var(--bw)); height:calc(var(--cell) - var(--bw)); }
 .cell { width:var(--cell); height:var(--cell); position:relative; display:flex; align-items:center; justify-content:center; font-size:calc(var(--cell)*.5); font-weight:700; text-transform:uppercase; user-select:none; cursor:pointer; overflow:hidden; background:#fff; }
@@ -45,7 +46,7 @@ button.on { background:#059669; }
 .cell.dragover { outline:3px dashed #059669; outline-offset:-3px; }
 .cell img { position:absolute; inset:0; width:100%; height:100%; padding:2px; background:#fff; }
 .num { position:absolute; top:2px; left:2px; z-index:3; min-width:20px; height:20px; padding:0 4px; border-radius:10px; background:#fbbf24; color:#000; border:1px solid #b45309; font-size:.7rem; display:flex; align-items:center; justify-content:center; font-weight:800; }
-.arrow { position:absolute; z-index:3; font-size:.8rem; color:#b91c1c; background:rgba(255,255,255,.85); line-height:1; border-radius:3px; }
+.arrow { position:absolute; z-index:3; font-size:clamp(5px, calc(var(--cell) * .2), .8rem); color:#b91c1c; background:rgba(255,255,255,.85); line-height:1; border-radius:3px; }
 .arrow.H { right:1px; top:50%; transform:translateY(-50%); }
 .arrow.V { bottom:1px; left:50%; transform:translateX(-50%); }
 .cell:has(.wordtxt) .arrow { z-index:1; background:none; opacity:.35; }
@@ -63,18 +64,56 @@ button.on { background:#059669; }
 .guess { color:#1d4ed8; }
 .answer { color:#0f172a; }
 .printonly { display:none; }
+#worksheetView { width:100%; max-width:900px; }
+.worksheet-page { width:100%; break-after:page; page-break-after:always; }
+.worksheet-page:not(:last-child) { margin-bottom:20px; padding-bottom:20px; border-bottom:1px dashed #94a3b8; }
+.worksheet-page:last-child { break-after:auto; page-break-after:auto; }
+.worksheet-heading { text-align:center; margin:0 0 10px; }
+.worksheet-meta { display:flex; justify-content:space-between; gap:24px; margin:14px 0 20px; font-size:.95rem; }
+.worksheet-list { display:grid; grid-template-columns:repeat(var(--columns, 6), minmax(0, 1fr)); align-items:stretch; gap:8px; margin:0; padding:0; list-style:none; }
+.wordsearch-grid { display:grid; width:var(--wordsearch-board-width, 700px); max-width:700px; aspect-ratio:1; grid-template-columns:repeat(var(--wordsearch-size), minmax(0, 1fr)); grid-template-rows:repeat(var(--wordsearch-size), minmax(0, 1fr)); margin:0 auto 16px; border:1px solid #334155; }
+.wordsearch-cell { display:flex; min-width:0; align-items:center; justify-content:center; overflow:hidden; border:.5px solid #cbd5e1; font-family:'Comic Sans MS','Comic Sans',cursive; font-size:var(--wordsearch-cell-font, 1rem); font-weight:400; line-height:1; text-transform:lowercase; }
+.wordsearch-instructions { margin:0 0 12px; text-align:center; }
+.wordsearch-wordbank-title { margin:12px 0 6px; text-align:center; }
+.wordsearch-word-list { display:grid; max-width:700px; grid-template-columns:repeat(auto-fit, minmax(110px, 1fr)); gap:4px 16px; margin:0 auto; padding:0; list-style:none; }
+.wordsearch-word { display:flex; min-width:0; align-items:center; gap:6px; font-family:'Comic Sans MS','Comic Sans',cursive; text-transform:lowercase; }
+.worksheet-picture.wordsearch-word-picture { width:30px; height:30px; flex:0 0 30px; border-style:solid; border-color:#cbd5e1; border-radius:4px; font-size:1rem; }
+.wordsearch-word-picture .emoji { font-size:1.1rem; }
+.wordsearch-word-text { min-width:0; overflow-wrap:anywhere; }
+.worksheet-item { display:flex; min-width:0; flex-direction:column; gap:6px; border:1px solid #cbd5e1; border-radius:8px; padding:7px; break-inside:avoid; page-break-inside:avoid; }
+.worksheet-picture { height:62px; display:flex; align-items:center; justify-content:center; border:1px dashed #94a3b8; border-radius:6px; overflow:hidden; background:#fff; font-size:2rem; cursor:pointer; }
+.worksheet-picture:focus-visible, .worksheet-picture.paste-target { outline:2px solid var(--primary); outline-offset:1px; }
+.worksheet-picture img { width:100%; height:100%; object-fit:contain; }
+.worksheet-picture .missing-picture { color:#64748b; font-size:.75rem; text-align:center; padding:8px; }
+.worksheet-upload { font-size:.65rem; text-align:center; cursor:pointer; }
+.worksheet-upload input { display:block; width:100%; margin-top:3px; font-size:.6rem; }
+.worksheet-remove { width:100%; padding:4px; font-size:.6rem; }
+.worksheet-prompt { min-height:2em; margin-bottom:4px; font-size:.7rem; font-weight:600; }
+.scrambled-letters { display:flex; flex-wrap:wrap; gap:3px; margin-bottom:6px; }
+.scrambled-letters span { min-width:18px; height:25px; display:flex; align-items:center; justify-content:center; border:1.5px solid #334155; border-radius:4px; background:#fff; font-size:.9rem; font-weight:700; }
+.scrambled-letters span, .worksheet-spelling span { font-family:'Comic Sans MS','Comic Sans',cursive; text-transform:lowercase; }
+.worksheet-answer, .worksheet-spelling { display:flex; flex-wrap:wrap; gap:3px; max-width:100%; }
+.worksheet-answer span, .worksheet-spelling span { flex:1 0 20px; max-width:32px; height:31px; display:flex; align-items:center; justify-content:center; border:1.5px solid #334155; background:#fff; font-size:.9rem; font-weight:700; }
+.worksheet-spelling span.target { border:1.5px solid #000; }
+.worksheet-crossword-page { display:flex; flex-direction:column; align-items:center; }
+.worksheet-crossword-grid { display:grid; gap:0; padding:0 var(--bw) var(--bw) 0; margin:0 auto; }
+fieldset.worksheet-options { min-width:0; margin:12px 0; padding:8px 10px 10px; border:1px solid var(--border); border-radius:8px; }
+fieldset.worksheet-options legend { padding:0 5px; font-weight:700; }
+fieldset.worksheet-options legend label { display:inline-flex; align-items:center; gap:6px; margin:0; }
+fieldset.worksheet-options > label { display:flex; align-items:center; gap:6px; margin:6px 0; font-weight:500; }
+fieldset.worksheet-options input[type=checkbox] { width:auto; margin:0; }
 body.preparing-print { background:#fff; padding:0; --cell:calc(var(--print-base-cell) * var(--print-scale)); --bw:calc(var(--print-base-bw) * var(--print-scale)); }
 body.preparing-print header, body.preparing-print .panel, body.preparing-print .toolbar { display:none !important; }
 body.preparing-print .layout { display:block; }
 body.preparing-print .workspace { box-shadow:none; padding:0; overflow:visible; min-height:0; }
 body.preparing-print #title { border:none; }
+body.preparing-print .worksheet-picture.paste-target { outline:none; }
 body.preparing-print #grid { flex-shrink:0; }
 body.preparing-print #title { font-size:calc(1.5rem * var(--print-scale)); margin-bottom:calc(12px * var(--print-scale)); }
 body.preparing-print .hints { overflow-wrap:anywhere; font-size:calc(1.05rem * var(--print-scale)); margin-top:calc(14px * var(--print-scale)); }
 body.preparing-print .letters { gap:calc(6px * var(--print-scale)); margin-top:calc(14px * var(--print-scale)); }
 body.preparing-print .letters span { min-width:calc(34px * var(--print-scale)); height:calc(38px * var(--print-scale)); padding:0 calc(4px * var(--print-scale)); font-size:calc(1.3rem * var(--print-scale)); }
 body.preparing-print .num { min-width:calc(20px * var(--print-scale)); height:calc(20px * var(--print-scale)); padding:0 calc(4px * var(--print-scale)); font-size:calc(.7rem * var(--print-scale)); }
-body.preparing-print .arrow { font-size:calc(.8rem * var(--print-scale)); }
 body.preparing-print .wordtxt { padding:0 calc(4px * var(--print-scale)); }
 #batchPrint { display:none; }
 body.preparing-print.batch-mode .layout { display:none; }
@@ -94,6 +133,13 @@ body.preparing-print.batch-mode #batchPrint { display:block; }
   .cell.sel, .cell.dragover { outline:none; }
   .ph { display:none; }
   .cell.blank.edit:hover { background:transparent; }
+  #worksheetView { max-width:none; }
+  .worksheet-page:not(:last-child) { margin:0; padding:0; border:0; }
+  .worksheet-crossword-grid { --cell:var(--worksheet-print-cell); --bw:var(--worksheet-print-bw); }
+  .worksheet-item { border-color:#64748b; }
+  .worksheet-upload { display:none; }
+  .worksheet-remove { display:none; }
+  .worksheet-picture { border:1px solid #94a3b8; }
   .batch-page { break-after:page; page-break-after:always; }
   .batch-page:last-child { break-after:auto; page-break-after:auto; }
   * { -webkit-print-color-adjust:exact; print-color-adjust:exact; }
@@ -103,7 +149,7 @@ body.preparing-print.batch-mode #batchPrint { display:block; }
 <body>
 <header>
   <h1>Bildekryssord</h1>
-  <p>Skriv inn en ordliste, generer kryssord, og lim inn bilder i bilderutene.</p>
+  <p>Lag kryssord og arbeidsark fra ordlister med emoji eller egne bilder.</p>
 </header>
 
 <div class="layout">
@@ -113,27 +159,54 @@ body.preparing-print.batch-mode #batchPrint { display:block; }
     <option value="no">🇳🇴 Norsk</option>
     <option value="en">🇬🇧 English</option>
   </select>
-  <h2>⚡ Hurtig: tilfeldig emoji-kryssord</h2>
-  <div class="row">
-    <div><label for="rRows">Rader</label><input type="number" id="rRows" min="3" max="30" value="8"></div>
-    <div><label for="rCols">Kolonner</label><input type="number" id="rCols" min="3" max="30" value="8"></div>
-  </div>
-  <button class="full" id="btnRandom">🎲 Lag tilfeldig kryssord</button>
-  <div class="hint">Velger tilfeldige ord med emoji som passer i rutenettet. Trykk igjen for et nytt kryssord.</div>
-
   <h2>1. Ordliste</h2>
   <label for="words">Ord (komma, mellomrom eller linjeskift)</label>
   <textarea id="words" placeholder="IS, ELEFANT, SKOLE, SOL, BIL"></textarea>
   <label style="display:flex;gap:6px;align-items:center;font-weight:600"><input type="checkbox" id="useEmoji" checked> Foreslå emoji som bilde</label>
-  <button class="full" id="btnGen">⚡ Generer kryssord</button>
-  <button class="full sec" id="btnRegen">🔀 Prøv nytt mønster</button>
+  <h2>2. Velg oppgavetyper</h2>
+  <fieldset class="worksheet-options">
+    <legend><label><input type="checkbox" id="selectCrossword"> Kryssord</label></legend>
+    <div class="hint">Lager kryssord av ordene i ordlisten.</div>
+  </fieldset>
+  <fieldset class="worksheet-options">
+    <legend><label><input type="checkbox" id="selectScramble" checked> Stokk bokstavene</label></legend>
+    <label for="worksheetCountScramble">Antall oppgaver (12 som standard, maks 12 per side)</label>
+    <input type="number" id="worksheetCountScramble" min="1" max="120" step="1" value="12">
+  </fieldset>
+  <fieldset class="worksheet-options">
+    <legend>Fyll inn lyd</legend>
+    <label><input type="checkbox" id="selectSoundFirst"> Førstelyd</label>
+    <label><input type="checkbox" id="selectSoundMiddle"> Midtlyd</label>
+    <label><input type="checkbox" id="selectSoundLast"> Sistelyd</label>
+    <label for="worksheetCountSound">Antall oppgaver per lydark (12 som standard)</label>
+    <input type="number" id="worksheetCountSound" min="1" max="120" step="1" value="12">
+  </fieldset>
+  <fieldset class="worksheet-options">
+    <legend><label><input type="checkbox" id="selectWordSearch"> Letekryss</label></legend>
+    <label for="worksheetCountWordSearch">Antall ord å finne (12 som standard, maks 40)</label>
+    <input type="number" id="worksheetCountWordSearch" min="1" max="40" step="1" value="12">
+    <label for="worksheetWordSearchGridSize">Ruter per side (tomt = automatisk)</label>
+    <input type="number" id="worksheetWordSearchGridSize" min="5" max="60" step="1" placeholder="Automatisk">
+    <label><input type="checkbox" id="showWordSearchList" checked> Vis ordliste under rutenettet</label>
+    <div class="hint">Velg hvor mange ruter det skal være på hver side. Rutenettet kan bli større hvis ordene trenger mer plass. Ordene plasseres vannrett eller loddrett, ikke baklengs. Maks 40 bokstaver per ord.</div>
+  </fieldset>
+  <button class="full" id="btnGenerateSelected">Generer valgte oppgaver</button>
+  <div class="status" id="worksheetStatus" role="status" aria-live="polite"></div>
+  <div class="hint">Hver side har maks 12 oppgaver (seks per rad ved fullt ark). Flere oppgaver fordeles på nye sider. Emoji foreslås automatisk; du kan også velge eget bilde for hvert ord.</div>
+  <h2>Hurtig: tilfeldig emoji-kryssord</h2>
+  <div class="row">
+    <div><label for="rRows">Rader</label><input type="number" id="rRows" min="3" max="30" value="8"></div>
+    <div><label for="rCols">Kolonner</label><input type="number" id="rCols" min="3" max="30" value="8"></div>
+  </div>
+  <button class="full sec" id="btnRandom">🎲 Lag tilfeldig kryssord</button>
+  <div class="hint">Velger tilfeldige ord med emoji som passer i rutenettet.</div>
   <div class="status" id="status"></div>
   <button class="full sec" id="btnAutoHints">💡 Lag hint til kryssordet</button>
   <div class="hint">Foreslår hint fra kjente løsningsord på valgt kryssordspråk. Egne hint beholdes; bilder gjenkjennes ikke automatisk.</div>
   <div class="status" id="hintStatus" role="status" aria-live="polite"></div>
 
-  <h2>2. Bilder</h2>
-  <div class="hint" style="margin-top:0">Klikk en bilderute (gul), og lim inn med <b>Ctrl+V</b>, dra en bildefil oppå ruten, eller last opp:</div>
+  <h2>3. Bilder</h2>
+  <div class="hint" style="margin-top:0">Klikk på en kryssordsrute eller et bildefelt på arbeidsarket, og lim inn et kopiert bilde med <b>Ctrl+V</b>. På kryssord kan du også dra en bildefil oppå ruten eller laste opp:</div>
   <button class="full" id="btnPaste">📋 Lim inn bilde fra utklippstavle</button>
   <input type="file" id="file" accept="image/*" style="margin-top:6px;width:100%">
   <div class="row">
@@ -153,7 +226,7 @@ body.preparing-print.batch-mode #batchPrint { display:block; }
     <option value="cover">Fyll ruten – beskjær</option>
   </select>
 
-  <h2>3. Valgt rute</h2>
+  <h2>4. Valgt rute</h2>
   <div class="row">
     <button class="sec" id="btnLetter">Bokstav</button>
     <button class="sec" id="btnClue">Bilderute</button>
@@ -173,7 +246,7 @@ body.preparing-print.batch-mode #batchPrint { display:block; }
   </div>
   <div class="hint">Skriv bokstaver med tastaturet (lærervisning = fasit). Piltaster flytter markering.</div>
 
-  <h2>4. Rutenett</h2>
+  <h2>5. Rutenett</h2>
   <div class="row">
     <div><label for="rows">Rader</label><input type="number" id="rows" min="2" max="40" value="8"></div>
     <div><label for="cols">Kolonner</label><input type="number" id="cols" min="2" max="40" value="10"></div>
@@ -187,9 +260,9 @@ body.preparing-print.batch-mode #batchPrint { display:block; }
   </div>
   <input type="file" id="loadFile" accept="application/json" style="display:none">
   <div class="hint">Arbeidet lagres automatisk i nettleseren.</div>
-  <h2>5. Flere varianter til utskrift</h2>
+  <h2>6. Flere varianter til utskrift</h2>
   <label for="variantCount">Antall ulike kryssord (inkludert det du har laget)</label>
-  <input type="number" id="variantCount" min="2" max="8" value="2">
+  <input type="number" id="variantCount" min="1" max="8" value="1">
   <label for="variantsPerPage">Plassering på A4</label>
   <select id="variantsPerPage">
     <option value="1">Ett kryssord per side</option>
@@ -202,6 +275,8 @@ body.preparing-print.batch-mode #batchPrint { display:block; }
 
 <div class="workspace">
   <div class="toolbar">
+    <button id="btnCrossword" class="on">Kryssord</button>
+    <button id="btnWorksheet" class="sec">Arbeidsark</button>
     <button id="btnStudent">👩‍🎓 Elevvisning</button>
     <button id="btnTeacher" class="sec">👩‍🏫 Lærervisning (fasit)</button>
     <button class="sec" onclick="window.print()">🖨️ Skriv ut A4 / PDF</button>
@@ -210,14 +285,16 @@ body.preparing-print.batch-mode #batchPrint { display:block; }
   <div id="grid"></div>
   <div id="hints" class="hints"></div>
   <div id="letters" class="letters"></div>
+  <div id="worksheetView" hidden></div>
 </div>
 </div>
 <div id="batchPrint"></div>
 
 <script>
 const MAXIMG = 400;
-const S = { showNums: false, useEmoji: true, rows: 8, cols: 10, grid: [], fit: 'contain', view: 'student', title: '', size: 64, words: '' };
-let sel = null, typeDir = 'H', lastWords = [];
+const defaultWorksheetSelection = () => ({ crossword: false, wordSearch: false, scramble: true, soundFirst: false, soundMiddle: false, soundLast: false });
+const S = { showNums: false, useEmoji: true, rows: 8, cols: 10, grid: [], fit: 'contain', view: 'student', activity: 'crossword', worksheet: { mode: 'scramble', position: 'first', count: 12, countScramble: 12, countSound: 12, countWordSearch: 12, wordSearchGridSize: null, showWordSearchList: true, wordSearchPuzzle: null, selected: defaultWorksheetSelection(), generated: [], items: [] }, title: '', size: 64, words: '' };
+let sel = null, typeDir = 'H', lastWords = [], worksheetPasteTarget = null;
 
 const $ = id => document.getElementById(id);
 const blankCell = () => ({ t: 'blank', letter: '', guess: '', img: '', num: '', arrow: '', fit: '', dirs: [], word: '', emoji: '', text: '', hint: '' });
@@ -232,9 +309,36 @@ function save() {
 function applyState(o) {
   $('hintStatus').style.display = 'none';
   Object.assign(S, o);
+  const savedWorksheet = o.worksheet || {};
+  S.worksheet = Object.assign({ mode: 'scramble', position: 'first', count: 12, countScramble: 12, countSound: 12, countWordSearch: 12, wordSearchGridSize: null, showWordSearchList: true, wordSearchPuzzle: null, selected: null, generated: [], items: [] }, savedWorksheet);
+  S.worksheet.items = Array.isArray(S.worksheet.items) ? S.worksheet.items : [];
+  S.worksheet.countScramble = Number.isInteger(savedWorksheet.countScramble) ? savedWorksheet.countScramble : Number.isInteger(S.worksheet.count) ? S.worksheet.count : 12;
+  S.worksheet.countSound = Number.isInteger(savedWorksheet.countSound) ? savedWorksheet.countSound : Number.isInteger(S.worksheet.count) ? S.worksheet.count : 12;
+  S.worksheet.countWordSearch = Number.isInteger(savedWorksheet.countWordSearch) ? savedWorksheet.countWordSearch : 12;
+  S.worksheet.countScramble = Math.min(120, Math.max(1, S.worksheet.countScramble));
+  S.worksheet.countSound = Math.min(120, Math.max(1, S.worksheet.countSound));
+  S.worksheet.countWordSearch = Math.min(40, Math.max(1, S.worksheet.countWordSearch));
+  S.worksheet.wordSearchGridSize = Number.isInteger(savedWorksheet.wordSearchGridSize) && savedWorksheet.wordSearchGridSize >= 5 && savedWorksheet.wordSearchGridSize <= 60
+    ? savedWorksheet.wordSearchGridSize : null;
+  S.worksheet.showWordSearchList = savedWorksheet.showWordSearchList !== false;
+  if (!['scramble', 'sound'].includes(S.worksheet.mode)) S.worksheet.mode = 'scramble';
+  if (!['first', 'middle', 'last'].includes(S.worksheet.position)) S.worksheet.position = 'first';
+  S.activity = o.activity === 'worksheet' ? 'worksheet' : 'crossword';
+  if (savedWorksheet.selected && typeof savedWorksheet.selected === 'object') {
+    S.worksheet.selected = Object.assign(defaultWorksheetSelection(), savedWorksheet.selected);
+  } else {
+    S.worksheet.selected = defaultWorksheetSelection();
+    if (S.worksheet.mode === 'sound') {
+      S.worksheet.selected.scramble = false;
+      S.worksheet.selected['sound' + S.worksheet.position[0].toUpperCase() + S.worksheet.position.slice(1)] = true;
+    }
+  }
+  S.worksheet.generated = Array.isArray(savedWorksheet.generated) ? savedWorksheet.generated : S.activity === 'worksheet'
+    ? [S.worksheet.mode === 'sound' ? 'sound-' + S.worksheet.position : 'scramble']
+    : [];
   S.grid = S.grid.map(row => row.map(c => Object.assign(blankCell(), c)));
   S.rows = S.grid.length; S.cols = S.grid[0].length;
-  syncControls(); render();
+  syncControls(); render(); renderWorksheet(false);
 }
 function syncControls() {
   $('rows').value = S.rows; $('cols').value = S.cols; $('fit').value = S.fit;
@@ -243,10 +347,77 @@ function syncControls() {
   $('lang').value = S.lang || 'no';
   $('words').placeholder = isEN() ? 'ICE, ELEPHANT, SCHOOL, SUN, CAR' : 'IS, ELEFANT, SKOLE, SOL, BIL';
   $('useEmoji').checked = !!S.useEmoji;
+  $('selectCrossword').checked = !!S.worksheet.selected.crossword;
+  $('selectScramble').checked = !!S.worksheet.selected.scramble;
+  $('selectSoundFirst').checked = !!S.worksheet.selected.soundFirst;
+  $('selectSoundMiddle').checked = !!S.worksheet.selected.soundMiddle;
+  $('selectSoundLast').checked = !!S.worksheet.selected.soundLast;
+  $('selectWordSearch').checked = !!S.worksheet.selected.wordSearch;
+  $('worksheetCountWordSearch').value = S.worksheet.countWordSearch;
+  $('worksheetWordSearchGridSize').value = S.worksheet.wordSearchGridSize || '';
+  $('showWordSearchList').checked = !!S.worksheet.showWordSearchList;
+  $('worksheetCountScramble').value = S.worksheet.countScramble;
+  $('worksheetCountSound').value = S.worksheet.countSound;
   $('size').value = S.size; $('title').value = S.title; $('words').value = S.words || '';
   applySize();
   $('btnStudent').className = isTeacher() ? 'sec' : 'on';
   $('btnTeacher').className = isTeacher() ? 'on' : 'sec';
+  setActivity(S.activity);
+}
+
+function setActivity(activity) {
+  S.activity = activity;
+  const isWorksheet = activity === 'worksheet';
+  $('grid').hidden = isWorksheet;
+  $('hints').hidden = isWorksheet;
+  $('letters').hidden = isWorksheet;
+  $('worksheetView').hidden = !isWorksheet;
+  $('btnCrossword').className = isWorksheet ? 'sec' : 'on';
+  $('btnWorksheet').className = isWorksheet ? 'on' : 'sec';
+  $('btnStudent').hidden = isWorksheet;
+  $('btnTeacher').hidden = isWorksheet;
+  $('title').placeholder = isWorksheet ? 'Tittel på arbeidsarket' : 'Tittel på kryssordet';
+  if (isWorksheet) fitWordSearchLetters();
+}
+
+function createWorksheetPicture(item, modifierClass = '', emptyLabel = 'Bilde mangler') {
+  const picture = document.createElement('div');
+  picture.className = 'worksheet-picture' + (modifierClass ? ' ' + modifierClass : '');
+  picture.tabIndex = 0;
+  picture.setAttribute('role', 'button');
+  picture.setAttribute('aria-label', 'Velg bildefelt for ' + item.word + ' og lim inn et bilde med Ctrl+V');
+  picture.title = 'Klikk for å velge bildefeltet, og trykk Ctrl+V for å lime inn et kopiert bilde.';
+  if (worksheetPasteTarget === item) picture.classList.add('paste-target');
+  const selectPicture = () => {
+    worksheetPasteTarget = item;
+    document.querySelectorAll('.worksheet-picture').forEach(element => element.classList.remove('paste-target'));
+    picture.classList.add('paste-target');
+    showWorksheetImageStatus('Bildefelt valgt for ' + item.word + '. Trykk Ctrl+V for å lime inn et bilde.');
+  };
+  picture.onclick = selectPicture;
+  picture.onkeydown = event => {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      selectPicture();
+    }
+  };
+  if (item.img) {
+    const img = document.createElement('img');
+    img.src = item.img;
+    img.alt = item.word;
+    picture.appendChild(img);
+  } else if (item.emoji) {
+    const emoji = document.createElement('span');
+    emoji.className = 'emoji worksheet-emoji';
+    emoji.textContent = item.emoji;
+    picture.appendChild(emoji);
+  } else {
+    const placeholder = document.createElement('span');
+    placeholder.className = 'missing-picture';
+    placeholder.textContent = emptyLabel;
+    picture.appendChild(placeholder);
+  }
+  return picture;
 }
 
 /* Rute- og linjestørrelse i hele skjermpiksler, ellers avrundes linjene ulikt ved zoom/skalering */
@@ -259,11 +430,29 @@ function applySize() {
   root.setProperty('--bw', (bwPx / dpr) + 'px');
   if (typeof fitTexts === 'function') fitTexts();
 }
-window.addEventListener('resize', applySize);
+function fitWordSearchLetters() {
+  document.querySelectorAll('.wordsearch-grid').forEach(board => {
+    const size = Number(board.dataset.size);
+    const containerWidth = document.body.classList.contains('preparing-print') && board.parentElement
+      ? board.parentElement.clientWidth : window.innerWidth - 24;
+    const availableWidth = Math.max(0, Math.min(containerWidth, 700));
+    if (!size || !availableWidth) return;
+    const boardWidth = Math.min(availableWidth, size * 50);
+    board.style.setProperty('--wordsearch-board-width', boardWidth + 'px');
+    board.style.setProperty('--wordsearch-cell-font', Math.max(4, Math.min(50, boardWidth / size * 0.68)) + 'px');
+  });
+}
+window.addEventListener('resize', () => { applySize(); fitWordSearchLetters(); });
 
 /* Beregn største målestokk som gir plass til hele arbeidsarket på A4. */
 function preparePrint() {
   if (document.body.classList.contains('batch-mode')) return;
+  if (S.activity === 'worksheet') {
+    $('print-page').textContent = '@page { size:A4 portrait; margin:12mm; }';
+    document.body.classList.add('preparing-print');
+    fitWordSearchLetters();
+    return;
+  }
   const workspace = document.querySelector('.workspace');
   const grid = $('grid');
   const pxPerMm = 96 / 25.4;
@@ -377,6 +566,408 @@ function render(saveChanges = true) {
   if (saveChanges) save();
 }
 
+function scrambleLetters(word) {
+  const letters = Array.from(word);
+  if (letters.length < 2) return letters;
+  for (let attempt = 0; attempt < 20; attempt++) {
+    const shuffled = letters.slice();
+    for (let i = shuffled.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+    }
+    if (shuffled.join('') !== word) return shuffled;
+  }
+  const fallback = letters.slice();
+  for (let i = 0; i < fallback.length; i++) for (let j = i + 1; j < fallback.length; j++) {
+    if (fallback[i] !== fallback[j]) {
+      [fallback[i], fallback[j]] = [fallback[j], fallback[i]];
+      return fallback;
+    }
+  }
+  return letters;
+}
+
+function createWordSearch(words, requestedSize = null) {
+  const entries = words.map(word => ({ word, letters: Array.from(word) }));
+  const maxWordLength = Math.max(...entries.map(entry => entry.letters.length));
+  const totalLetters = entries.reduce((total, entry) => total + entry.letters.length, 0);
+  const automaticSize = Math.max(10, maxWordLength, Math.ceil(Math.sqrt(totalLetters * 2)));
+  const minSize = Math.max(requestedSize || automaticSize, maxWordLength);
+  const maxSize = Math.max(minSize, entries.length);
+  const alphabet = S.lang === 'en' ? 'ABCDEFGHIJKLMNOPQRSTUVWXYZ' : 'ABCDEFGHIJKLMNOPQRSTUVWXYZÆØÅ';
+
+  const finish = grid => ({
+    grid: grid.map(row => row.map(letter => letter || alphabet[Math.floor(Math.random() * alphabet.length)])),
+    words: words.slice()
+  });
+  const tryLayout = size => {
+    for (let attempt = 0; attempt < 4; attempt++) {
+      const grid = Array.from({ length: size }, () => Array(size).fill(''));
+      const ordered = shuffle(entries.slice()).sort((a, b) => b.letters.length - a.letters.length);
+      let failed = false;
+      for (const entry of ordered) {
+        const placements = [];
+        for (const [dr, dc] of [[0, 1], [1, 0]]) {
+          const lastRow = size - (dr ? entry.letters.length : 1);
+          const lastCol = size - (dc ? entry.letters.length : 1);
+          for (let row = 0; row <= lastRow; row++) for (let col = 0; col <= lastCol; col++) {
+            let fits = true;
+            for (let i = 0; i < entry.letters.length; i++) {
+              const letter = grid[row + dr * i][col + dc * i];
+              if (letter && letter !== entry.letters[i]) { fits = false; break; }
+            }
+            if (fits) placements.push([row, col, dr, dc]);
+          }
+        }
+        if (!placements.length) { failed = true; break; }
+        const [row, col, dr, dc] = placements[Math.floor(Math.random() * placements.length)];
+        entry.letters.forEach((letter, i) => { grid[row + dr * i][col + dc * i] = letter; });
+      }
+      if (!failed) return grid;
+    }
+    return null;
+  };
+
+  for (let size = minSize; size <= maxSize; size++) {
+    const grid = tryLayout(size);
+    if (grid) return finish(grid);
+  }
+
+  const fallbackSize = Math.max(minSize, entries.length);
+  const fallback = Array.from({ length: fallbackSize }, () => Array(fallbackSize).fill(''));
+  entries.forEach((entry, row) => entry.letters.forEach((letter, col) => { fallback[row][col] = letter; }));
+  return finish(fallback);
+}
+
+function renderWorksheet(saveChanges = true) {
+  const root = $('worksheetView');
+  root.replaceChildren();
+  const items = S.worksheet.items.filter(item => item && typeof item.word === 'string' && item.word);
+  const positionLabels = { first: 'førstelyden', middle: 'midtlyden', last: 'sistelyden' };
+  const appendMeta = page => {
+    const meta = document.createElement('div');
+    meta.className = 'worksheet-meta';
+    const name = document.createElement('span');
+    name.textContent = 'Navn: ____________________';
+    const date = document.createElement('span');
+    date.textContent = 'Dato: ______________';
+    meta.append(name, date);
+    page.appendChild(meta);
+  };
+  const appendWordPages = (type, count) => {
+    const match = /^sound-(first|middle|last)$/.exec(type);
+    const soundPosition = match && match[1];
+    const taskItems = items.slice(0, count);
+    const title = soundPosition ? 'Fyll inn ' + positionLabels[soundPosition] : 'Stokk bokstavene';
+    for (let start = 0; start < taskItems.length; start += 12) {
+      const page = document.createElement('section');
+      page.className = 'worksheet-page';
+      const pageItems = taskItems.slice(start, start + 12);
+      const heading = document.createElement('h2');
+      heading.className = 'worksheet-heading';
+      heading.textContent = S.title ? S.title + ' – ' + title : title;
+      page.append(heading);
+      appendMeta(page);
+
+      const list = document.createElement('ol');
+      list.className = 'worksheet-list';
+      list.style.setProperty('--columns', Math.min(6, Math.ceil(pageItems.length / 2)));
+      for (const item of pageItems) {
+        const letters = Array.from(item.word);
+        const row = document.createElement('li');
+        row.className = 'worksheet-item';
+        row.appendChild(createWorksheetPicture(item));
+
+        const uploadLabel = document.createElement('label');
+        uploadLabel.className = 'worksheet-upload';
+        uploadLabel.appendChild(document.createTextNode(item.img ? 'Bytt bilde' : 'Velg eget bilde'));
+        const upload = document.createElement('input');
+        upload.type = 'file';
+        upload.accept = 'image/*';
+        upload.setAttribute('aria-label', 'Velg eget bilde for ' + item.word);
+        upload.onchange = async event => {
+          const file = event.target.files[0];
+          event.target.value = '';
+          if (!file) return;
+          await setWorksheetImage(item, file);
+        };
+        uploadLabel.appendChild(upload);
+        row.appendChild(uploadLabel);
+        if (item.img) {
+          const removeImage = document.createElement('button');
+          removeImage.type = 'button';
+          removeImage.className = 'sec worksheet-remove';
+          removeImage.textContent = 'Bruk emoji i stedet';
+          removeImage.onclick = () => {
+            item.img = '';
+            renderWorksheet();
+          };
+          row.appendChild(removeImage);
+        }
+
+        const task = document.createElement('div');
+        const prompt = document.createElement('div');
+        prompt.className = 'worksheet-prompt';
+        if (soundPosition) {
+          prompt.textContent = 'Skriv ' + positionLabels[soundPosition] + '.';
+          const boxes = document.createElement('div');
+          boxes.className = 'worksheet-spelling';
+          const target = soundPosition === 'first' ? 0
+            : soundPosition === 'last' ? letters.length - 1
+            : Math.floor((letters.length - 1) / 2);
+          letters.forEach((letter, index) => {
+            const box = document.createElement('span');
+            if (index === target) {
+              box.className = 'target';
+              box.setAttribute('aria-label', 'Skriv inn lyden');
+            } else {
+              box.textContent = letter;
+            }
+            boxes.appendChild(box);
+          });
+          task.append(prompt, boxes);
+        } else {
+          prompt.textContent = 'Stokk bokstavene og skriv ordet.';
+          const scrambled = document.createElement('div');
+          scrambled.className = 'scrambled-letters';
+          Array.from(item.scrambled || letters.join('')).forEach(letter => {
+            const tile = document.createElement('span');
+            tile.textContent = letter;
+            scrambled.appendChild(tile);
+          });
+          const boxes = document.createElement('div');
+          boxes.className = 'worksheet-answer';
+          letters.forEach(() => boxes.appendChild(document.createElement('span')));
+          task.append(prompt, scrambled, boxes);
+        }
+        row.appendChild(task);
+        list.appendChild(row);
+      }
+      page.appendChild(list);
+      root.appendChild(page);
+    }
+  };
+  const appendWordSearchPage = () => {
+    const puzzle = S.worksheet.wordSearchPuzzle;
+    if (!puzzle || !Array.isArray(puzzle.grid) || !puzzle.grid.length ||
+        !puzzle.grid.every(row => Array.isArray(row) && row.length === puzzle.grid.length)) return;
+    const page = document.createElement('section');
+    page.className = 'worksheet-page';
+    const heading = document.createElement('h2');
+    heading.className = 'worksheet-heading';
+    heading.textContent = S.title ? S.title + ' – Letekryss' : 'Letekryss – finn ordene';
+    page.append(heading);
+    appendMeta(page);
+
+    const instructions = document.createElement('p');
+    instructions.className = 'wordsearch-instructions';
+    instructions.textContent = 'Finn ordene. De står vannrett fra venstre mot høyre eller loddrett ovenfra og ned.';
+    page.appendChild(instructions);
+
+    const board = document.createElement('div');
+    board.className = 'wordsearch-grid';
+    board.setAttribute('role', 'grid');
+    board.setAttribute('aria-label', 'Bokstavrutenett med ' + puzzle.grid.length + ' rader');
+    board.style.setProperty('--wordsearch-size', puzzle.grid.length);
+    board.dataset.size = puzzle.grid.length;
+    puzzle.grid.forEach(row => row.forEach(letter => {
+      const cell = document.createElement('span');
+      cell.className = 'wordsearch-cell';
+      cell.setAttribute('role', 'gridcell');
+      cell.textContent = letter;
+      board.appendChild(cell);
+    }));
+    page.appendChild(board);
+
+    if (S.worksheet.showWordSearchList) {
+      const listHeading = document.createElement('h3');
+      listHeading.className = 'wordsearch-wordbank-title';
+      listHeading.textContent = 'Finn disse ordene:';
+      page.appendChild(listHeading);
+      const list = document.createElement('ul');
+      list.className = 'wordsearch-word-list';
+      for (const word of Array.isArray(puzzle.words) ? puzzle.words : []) {
+        const item = document.createElement('li');
+        item.className = 'wordsearch-word';
+        const wordItem = items.find(entry => entry.word === word);
+        if (wordItem) item.appendChild(createWorksheetPicture(wordItem, 'wordsearch-word-picture', '+'));
+        const text = document.createElement('span');
+        text.className = 'wordsearch-word-text';
+        text.textContent = word;
+        item.appendChild(text);
+        list.appendChild(item);
+      }
+      page.appendChild(list);
+    }
+    root.appendChild(page);
+    fitWordSearchLetters();
+  };
+  const appendCrosswordPage = () => {
+    const page = document.createElement('section');
+    page.className = 'worksheet-page worksheet-crossword-page';
+    if (S.title) {
+      const heading = document.createElement('h2');
+      heading.className = 'worksheet-heading';
+      heading.textContent = S.title;
+      page.append(heading);
+    }
+    appendMeta(page);
+
+    const grid = $('grid').cloneNode(true);
+    grid.removeAttribute('id');
+    grid.classList.add('worksheet-crossword-grid');
+    const printCell = Math.max(12, Math.floor(Math.min(S.size, 700 / S.cols, 850 / S.rows)));
+    grid.style.setProperty('--worksheet-print-cell', printCell + 'px');
+    grid.style.setProperty('--worksheet-print-bw', Math.max(1, Math.min(2, printCell * 0.03)) + 'px');
+    const itemByWord = new Map(items.map(item => [item.word, item]));
+    [...grid.children].forEach((element, index) => {
+      const cell = S.grid[Math.floor(index / S.cols)] && S.grid[Math.floor(index / S.cols)][index % S.cols];
+      const item = cell && cell.t === 'clue' && itemByWord.get(cell.word);
+      if (!item || !item.img) return;
+      const image = document.createElement('img');
+      image.src = item.img;
+      image.alt = item.word;
+      image.style.objectFit = cell.fit || S.fit;
+      const visual = element.querySelector('img, .emoji, .wordtxt, .ph');
+      if (visual) visual.replaceWith(image);
+      else element.prepend(image);
+    });
+    page.appendChild(grid);
+    const hints = $('hints').cloneNode(true);
+    hints.removeAttribute('id');
+    if (hints.textContent.trim()) page.appendChild(hints);
+    const letters = $('letters').cloneNode(true);
+    letters.removeAttribute('id');
+    if (letters.children.length) page.appendChild(letters);
+    root.appendChild(page);
+  };
+
+  for (const type of S.worksheet.generated) {
+    if (type === 'crossword') {
+      appendCrosswordPage();
+    } else if (type === 'word-search') {
+      appendWordSearchPage();
+    } else if (type === 'scramble') {
+      appendWordPages(type, S.worksheet.countScramble);
+    } else if (/^sound-(first|middle|last)$/.test(type)) {
+      appendWordPages(type, S.worksheet.countSound);
+    }
+  }
+  if (!root.children.length) {
+    const empty = document.createElement('p');
+    empty.className = 'worksheet-status-note';
+    empty.textContent = 'Velg oppgavetyper og generer fra ordlisten.';
+    root.appendChild(empty);
+  }
+  if (saveChanges) save();
+}
+
+function generateSelected() {
+  S.words = $('words').value;
+  const words = parseWords(S.words);
+  const status = $('worksheetStatus');
+  status.style.display = 'block';
+  if (!words.length) {
+    status.className = 'status warn';
+    status.textContent = 'Skriv inn minst ett ord før du genererer oppgaver.';
+    return;
+  }
+
+  S.worksheet.selected = {
+    crossword: $('selectCrossword').checked,
+    wordSearch: $('selectWordSearch').checked,
+    scramble: $('selectScramble').checked,
+    soundFirst: $('selectSoundFirst').checked,
+    soundMiddle: $('selectSoundMiddle').checked,
+    soundLast: $('selectSoundLast').checked
+  };
+  const outputs = [];
+  if (S.worksheet.selected.crossword) outputs.push('crossword');
+  if (S.worksheet.selected.wordSearch) outputs.push('word-search');
+  if (S.worksheet.selected.scramble) outputs.push('scramble');
+  if (S.worksheet.selected.soundFirst) outputs.push('sound-first');
+  if (S.worksheet.selected.soundMiddle) outputs.push('sound-middle');
+  if (S.worksheet.selected.soundLast) outputs.push('sound-last');
+  if (!outputs.length) {
+    status.className = 'status warn';
+    status.textContent = 'Huk av minst én oppgavetype.';
+    return;
+  }
+
+  const hasScramble = S.worksheet.selected.scramble;
+  const hasSound = S.worksheet.selected.soundFirst || S.worksheet.selected.soundMiddle || S.worksheet.selected.soundLast;
+  const hasWordSearch = S.worksheet.selected.wordSearch;
+  const countScramble = Number($('worksheetCountScramble').value);
+  const countSound = Number($('worksheetCountSound').value);
+  const countWordSearch = Number($('worksheetCountWordSearch').value);
+  const wordSearchGridSizeValue = $('worksheetWordSearchGridSize').value.trim();
+  const wordSearchGridSize = wordSearchGridSizeValue === '' ? null : Number(wordSearchGridSizeValue);
+  if (hasScramble && (!Number.isInteger(countScramble) || countScramble < 1 || countScramble > 120)) {
+    status.className = 'status warn';
+    status.textContent = 'Velg mellom 1 og 120 oppgaver for bokstavarket.';
+    return;
+  }
+  if (hasSound && (!Number.isInteger(countSound) || countSound < 1 || countSound > 120)) {
+    status.className = 'status warn';
+    status.textContent = 'Velg mellom 1 og 120 oppgaver for lydarkene.';
+    return;
+  }
+  if (hasWordSearch && (!Number.isInteger(countWordSearch) || countWordSearch < 1 || countWordSearch > 40)) {
+    status.className = 'status warn';
+    status.textContent = 'Velg mellom 1 og 40 ord i letekrysset.';
+    return;
+  }
+  if (hasWordSearch && wordSearchGridSize !== null && (!Number.isInteger(wordSearchGridSize) || wordSearchGridSize < 5 || wordSearchGridSize > 60)) {
+    status.className = 'status warn';
+    status.textContent = 'Velg mellom 5 og 60 ruter per side, eller la feltet stå tomt for automatisk størrelse.';
+    return;
+  }
+  if (hasWordSearch && words.slice(0, countWordSearch).some(word => Array.from(word).length > 40)) {
+    status.className = 'status warn';
+    status.textContent = 'Ord i letekrysset kan ikke være lengre enn 40 bokstaver.';
+    return;
+  }
+
+  if (hasScramble) S.worksheet.countScramble = countScramble;
+  if (hasSound) S.worksheet.countSound = countSound;
+  if (hasWordSearch) {
+    S.worksheet.countWordSearch = countWordSearch;
+    S.worksheet.wordSearchGridSize = wordSearchGridSize;
+    S.worksheet.showWordSearchList = $('showWordSearchList').checked;
+    S.worksheet.wordSearchPuzzle = createWordSearch(words.slice(0, countWordSearch), wordSearchGridSize);
+  }
+  S.worksheet.generated = outputs;
+  const itemCount = Math.max(hasScramble ? countScramble : 0, hasSound ? countSound : 0, hasWordSearch ? countWordSearch : 0);
+  const previous = new Map(S.worksheet.items.filter(item => item && typeof item.word === 'string').map(item => [item.word, item]));
+  worksheetPasteTarget = null;
+  S.worksheet.items = words.slice(0, itemCount).map(word => {
+    const old = previous.get(word) || {};
+    return {
+      word,
+      img: old.img || '',
+      emoji: S.useEmoji ? (old.emoji || suggestEmoji(word)) : '',
+      scrambled: scrambleLetters(word).join('')
+    };
+  });
+
+  if (S.worksheet.selected.crossword) {
+    S.view = 'student';
+    generate();
+  }
+  if (outputs.length === 1 && outputs[0] === 'crossword') {
+    setActivity('crossword');
+  } else {
+    setActivity('worksheet');
+    renderWorksheet(false);
+  }
+  save();
+  const labels = { crossword: 'kryssord', 'word-search': 'letekryss', scramble: 'stokking', 'sound-first': 'førstelyd', 'sound-middle': 'midtlyd', 'sound-last': 'sistelyd' };
+  status.className = 'status';
+  status.style.display = 'block';
+  status.textContent = 'Generert: ' + outputs.map(type => labels[type]).join(', ') +
+    (itemCount && words.length < itemCount ? `. Arbeidsarkene bruker alle ${words.length} ord i ordlisten.` : '.');
+}
+
 /* Skalerer synonymer slik at hele ordet er synlig i ruten */
 function fitTexts() {
   document.querySelectorAll('#grid .wordtxt').forEach(el => {
@@ -442,6 +1033,57 @@ function setImage(blob) {
   im.onerror = () => { URL.revokeObjectURL(url); alert('Kunne ikke lese bildet.'); };
   im.src = url;
 }
+
+function worksheetImageData(blob) {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(blob);
+    const image = new Image();
+    image.onload = () => {
+      try {
+        const scale = Math.min(1, MAXIMG / Math.max(image.width, image.height));
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.round(image.width * scale);
+        canvas.height = Math.round(image.height * scale);
+        const context = canvas.getContext('2d');
+        if (!context) throw new Error('Nettleseren kunne ikke behandle bildet.');
+        const preserveAlpha = ['image/png', 'image/gif', 'image/svg+xml'].includes(blob.type);
+        if (!preserveAlpha) {
+          context.fillStyle = '#fff';
+          context.fillRect(0, 0, canvas.width, canvas.height);
+        }
+        context.drawImage(image, 0, 0, canvas.width, canvas.height);
+        resolve(canvas.toDataURL(preserveAlpha ? 'image/png' : 'image/jpeg', 0.85));
+      } catch (error) {
+        reject(error);
+      } finally {
+        URL.revokeObjectURL(url);
+      }
+    };
+    image.onerror = () => {
+      URL.revokeObjectURL(url);
+      reject(new Error('Kunne ikke lese bildefilen.'));
+    };
+    image.src = url;
+  });
+}
+function showWorksheetImageStatus(message, warning = false) {
+  const status = $('worksheetStatus');
+  status.className = warning ? 'status warn' : 'status';
+  status.style.display = 'block';
+  status.textContent = message;
+}
+async function setWorksheetImage(item, blob) {
+  try {
+    const image = await worksheetImageData(blob);
+    if (!S.worksheet.items.includes(item)) return;
+    item.img = image;
+    renderWorksheet(false);
+    save();
+    showWorksheetImageStatus('Bilde lagt til for ' + item.word + '.');
+  } catch (error) {
+    showWorksheetImageStatus('Kunne ikke laste inn bildet: ' + error.message, true);
+  }
+}
 function pasteBlob(e) {
   const cd = e.clipboardData;
   if (!cd) return null;
@@ -453,10 +1095,35 @@ document.addEventListener('paste', e => {
   const blob = pasteBlob(e);
   if (!blob) return;
   e.preventDefault();
+  if (S.activity === 'worksheet') {
+    if (!worksheetPasteTarget || !S.worksheet.items.includes(worksheetPasteTarget)) {
+      showWorksheetImageStatus('Klikk på bildefeltet til oppgaven først, og lim deretter inn bildet.', true);
+      return;
+    }
+    setWorksheetImage(worksheetPasteTarget, blob);
+    return;
+  }
   if (!selCell()) { alert('Klikk først på en rute, og lim deretter inn bildet.'); return; }
   setImage(blob);
 }, true);
 $('btnPaste').onclick = async () => {
+  if (S.activity === 'worksheet') {
+    const item = worksheetPasteTarget;
+    if (!item || !S.worksheet.items.includes(item)) {
+      showWorksheetImageStatus('Klikk på bildefeltet til oppgaven først.', true);
+      return;
+    }
+    try {
+      for (const it of await navigator.clipboard.read()) {
+        const type = it.types.find(t => t.startsWith('image/'));
+        if (type) { await setWorksheetImage(item, await it.getType(type)); return; }
+      }
+      showWorksheetImageStatus('Fant ikke noe bilde på utklippstavlen.', true);
+    } catch (err) {
+      showWorksheetImageStatus('Nettleseren tillot ikke tilgang til utklippstavlen. Klikk på bildefeltet og trykk Ctrl+V, eller bruk «Velg eget bilde».', true);
+    }
+    return;
+  }
   if (!selCell()) { alert('Klikk først på en rute.'); return; }
   try {
     for (const it of await navigator.clipboard.read()) {
@@ -648,6 +1315,7 @@ function generate() {
   const st = $('status');
   st.style.display = 'block';
   if (!words.length) { st.className = 'status warn'; st.textContent = 'Skriv inn minst ett ord.'; return; }
+  setActivity('crossword');
   lastWords = words;
   let best = null, bestScore = -1e9;
   const base = words.slice().sort((a, b) => b.length - a.length);
@@ -705,6 +1373,7 @@ function generateRandom() {
   }
   if (!best) { st.className = 'status warn'; st.textContent = 'Fikk ikke plassert noen ord. Prøv et større rutenett.'; return; }
 
+  setActivity('crossword');
   const offR = Math.floor((rows - best.rows) / 2), offC = Math.floor((cols - best.cols) / 2);
   S.rows = rows; S.cols = cols;
   S.grid = makeGrid(rows, cols);
@@ -741,10 +1410,14 @@ function printVariants() {
     status.className = 'status warn';
     status.textContent = message;
   };
+  if (S.activity !== 'crossword') {
+    fail('Bytt til kryssord før du lager varianter.');
+    return;
+  }
   const count = Number($('variantCount').value);
   const perPage = Number($('variantsPerPage').value);
-  if (!Number.isInteger(count) || count < 2 || count > 8 || ![1, 2].includes(perPage)) {
-    fail('Velg mellom 2 og 8 varianter og en gyldig plassering.');
+  if (!Number.isInteger(count) || count < 1 || count > 8 || ![1, 2].includes(perPage)) {
+    fail('Velg mellom 1 og 8 varianter og en gyldig plassering.');
     return;
   }
   const clues = new Map(), covered = new Set();
@@ -1149,11 +1822,65 @@ function ask(label, value) {
 
 /* ---------- Knapper ---------- */
 $('btnRandom').onclick = generateRandom;
-$('btnGen').onclick = generate;
-$('btnRegen').onclick = generate;
+$('btnGenerateSelected').onclick = generateSelected;
+$('btnCrossword').onclick = () => { setActivity('crossword'); save(); };
+$('btnWorksheet').onclick = () => { renderWorksheet(false); setActivity('worksheet'); save(); };
+$('selectCrossword').onchange = e => { S.worksheet.selected.crossword = e.target.checked; save(); };
+$('selectWordSearch').onchange = e => { S.worksheet.selected.wordSearch = e.target.checked; save(); };
+$('selectScramble').onchange = e => { S.worksheet.selected.scramble = e.target.checked; save(); };
+$('selectSoundFirst').onchange = e => { S.worksheet.selected.soundFirst = e.target.checked; save(); };
+$('selectSoundMiddle').onchange = e => { S.worksheet.selected.soundMiddle = e.target.checked; save(); };
+$('selectSoundLast').onchange = e => { S.worksheet.selected.soundLast = e.target.checked; save(); };
+$('worksheetCountScramble').onchange = e => {
+  const count = Number(e.target.value);
+  if (Number.isInteger(count) && count >= 1 && count <= 120) {
+    S.worksheet.countScramble = count;
+    save();
+  }
+};
+$('worksheetCountSound').onchange = e => {
+  const count = Number(e.target.value);
+  if (Number.isInteger(count) && count >= 1 && count <= 120) {
+    S.worksheet.countSound = count;
+    save();
+  }
+};
+$('worksheetCountWordSearch').onchange = e => {
+  const count = Number(e.target.value);
+  if (Number.isInteger(count) && count >= 1 && count <= 40) {
+    S.worksheet.countWordSearch = count;
+    save();
+  }
+};
+$('worksheetWordSearchGridSize').onchange = e => {
+  const value = e.target.value.trim();
+  const size = value === '' ? null : Number(value);
+  if (size === null || (Number.isInteger(size) && size >= 5 && size <= 60)) {
+    S.worksheet.wordSearchGridSize = size;
+    save();
+  }
+};
+$('showWordSearchList').onchange = e => {
+  S.worksheet.showWordSearchList = e.target.checked;
+  if (S.worksheet.generated.includes('word-search')) renderWorksheet(false);
+  save();
+};
 $('btnAutoHints').onclick = generateHints;
 $('btnPrintVariants').onclick = printVariants;
-$('file').onchange = e => { if (e.target.files[0]) setImage(e.target.files[0]); e.target.value = ''; };
+$('file').onchange = e => {
+  const file = e.target.files[0];
+  e.target.value = '';
+  if (!file) return;
+  if (S.activity === 'worksheet') {
+    if (!worksheetPasteTarget || !S.worksheet.items.includes(worksheetPasteTarget)) {
+      showWorksheetImageStatus('Klikk på bildefeltet til oppgaven først.', true);
+      return;
+    }
+    setWorksheetImage(worksheetPasteTarget, file);
+    return;
+  }
+  setImage(file);
+};
 $('btnRemoveImg').onclick = () => { const c = selCell(); if (c) { c.img = ''; render(); } };
 $('btnFitCell').onclick = () => { const c = selCell(); if (c) { c.fit = (c.fit || S.fit) === 'contain' ? 'cover' : 'contain'; render(); } };
 $('useEmoji').onchange = e => { S.useEmoji = e.target.checked; save(); };
@@ -1196,7 +1923,7 @@ $('btnNew').onclick = () => {
   S.rows = r; S.cols = c; S.grid = makeGrid(r, c); sel = null; syncControls(); render();
 };
 $('size').oninput = e => { S.size = +e.target.value; applySize(); save(); };
-$('title').oninput = e => { S.title = e.target.value; save(); };
+$('title').oninput = e => { S.title = e.target.value; if (S.activity === 'worksheet') renderWorksheet(false); save(); };
 $('words').oninput = e => { S.words = e.target.value; save(); };
 $('btnStudent').onclick = () => { S.view = 'student'; syncControls(); render(); };
 $('btnTeacher').onclick = () => { S.view = 'teacher'; syncControls(); render(); };
